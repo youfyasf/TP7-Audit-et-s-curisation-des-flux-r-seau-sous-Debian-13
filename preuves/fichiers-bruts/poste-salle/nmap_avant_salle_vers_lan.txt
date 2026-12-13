@@ -1,0 +1,29 @@
+# Nmap 7.95 scan initiated Sun Dec 13 11:54:35 2026 as: nmap -sT -Pn -p 22,80,443,3306 -oN nmap_avant_salle_vers_lan.txt 192.168.51.10 192.168.51.20 192.168.51.30
+Nmap scan report for 192.168.51.10
+Host is up (0.012s latency).
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   open     http
+443/tcp  filtered https
+3306/tcp filtered mysql
+
+Nmap scan report for 192.168.51.20
+Host is up.
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   filtered http
+443/tcp  filtered https
+3306/tcp filtered mysql
+
+Nmap scan report for 192.168.51.30
+Host is up.
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   filtered http
+443/tcp  filtered https
+3306/tcp filtered mysql
+
+# Nmap done at Sun Dec 13 11:54:38 2026 -- 3 IP addresses (3 hosts up) scanned in 3.25 seconds

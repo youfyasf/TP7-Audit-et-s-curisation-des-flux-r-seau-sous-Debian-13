@@ -1,0 +1,11 @@
+# Nmap 7.95 scan initiated Sun Dec 13 14:23:00 2026 as: nmap -sT -Pn -p 22,80,443,3306 -oN nmap_avant_lan_vers_web.txt 192.168.51.20
+Nmap scan report for 192.168.51.20
+Host is up (0.0031s latency).
+
+PORT     STATE  SERVICE
+22/tcp   open   ssh
+80/tcp   open   http
+443/tcp  closed https
+3306/tcp closed mysql
+
+# Nmap done at Sun Dec 13 14:23:00 2026 -- 1 IP address (1 host up) scanned in 0.03 seconds

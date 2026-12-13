@@ -1,0 +1,22 @@
+# TP7 - Étape 7.1 - Proxy dmz-nginx : ports en écoute et Nmap AVANT depuis client-ssir
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@dmz-nginx:~$ sudo ss -lntup
+sudo nft list ruleset
+[sudo] Mot de passe de ssir :
+Netid State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=656,fd=6))
+tcp LISTEN 0 511 0.0.0.0:80 0.0.0.0:* users:(("nginx",pid=1177,fd=5),("nginx",pid=1056,fd=5))
+tcp LISTEN 0 128 [::]:22 [::]:* users:(("sshd",pid=656,fd=7))
+ssir@dmz-nginx:~$
+
+ssir@client-ssir:~$ nmap -sT -Pn -p 22,80,443 -oN nmap_avant_lan_vers_proxy.txt 192.168.51.10
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:46 CET
+Nmap scan report for 192.168.51.10
+Host is up (0.0026s latency).
+PORT STATE SERVICE
+22/tcp open ssh
+80/tcp open http
+443/tcp closed https
+Nmap done: 1 IP address (1 host up) scanned in 0.03 seconds
+ssir@client-ssir:~$

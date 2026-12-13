@@ -1,0 +1,40 @@
+#!/usr/sbin/nft -f
+# TP7 - Filtrage local du reverse proxy dmz-nginx (192.168.51.10)
+# Numéros P1..P6 : voir la matrice de flux de la documentation
+
+flush ruleset
+
+define SALLE   = 192.168.1.0/24    # postes de la salle (source conservée par le DNAT)
+define ROUTEUR = 192.168.51.1      # routeur : bastion SSH et tests
+define LAN_NET = 192.168.51.0/24
+
+table inet filtre {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        ct state established,related accept comment "retours"
+        ct state invalid drop
+        iif "lo" accept
+
+        icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, nd-router-solicit, packet-too-big, destination-unreachable, time-exceeded, parameter-problem } accept
+        icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+        ip saddr $LAN_NET icmp type echo-request accept comment "P5 ping depuis le LAN"
+
+        # P1, P2 - HTTP depuis la salle (via DNAT) et depuis le routeur
+        tcp dport 80 ip saddr { $SALLE, $ROUTEUR } accept comment "P1 P2 HTTP"
+        # P3 - SSH uniquement depuis le routeur (rebond ssh -J)
+        tcp dport 22 ip saddr $ROUTEUR ct state new accept comment "P3 SSH bastion"
+
+        # P4, P6 - tout le reste est refusé et journalisé
+        meta pkttype { broadcast, multicast } drop
+        limit rate 5/minute counter log prefix "PROXY-DROP: "
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;   # le proxy ne route pas
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;  # vers WordPress / Nextcloud, mises à jour
+    }
+}

@@ -1,0 +1,21 @@
+# TP7 - Étape 7.5 - Proxy : Nmap APRÈS depuis client-ssir et journal PROXY-DROP
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@client-ssir:~$ nmap -sT -Pn -p 22,80,443 -oN nmap_apres_lan_vers_proxy.txt 192.168.51.10
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:50 CET
+Nmap scan report for 192.168.51.10
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+Nmap done: 1 IP address (1 host up) scanned in 3.03 seconds
+ssir@client-ssir:~$
+
+ssir@dmz-nginx:~$ sudo journalctl -k --no-pager | grep PROXY-DROP | tail -n 5
+déc. 13 12:50:47 dmz-nginx kernel: PROXY-DROP: IN=enp0s3 OUT= MAC=08:00:27:34:4a:68:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.10 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=10665 DF PROTO=TCP SPT=50718 DPT=22 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 12:50:47 dmz-nginx kernel: PROXY-DROP: IN=enp0s3 OUT= MAC=08:00:27:34:4a:68:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.10 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=505 DF PROTO=TCP SPT=56148 DPT=443 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 12:50:47 dmz-nginx kernel: PROXY-DROP: IN=enp0s3 OUT= MAC=08:00:27:34:4a:68:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.10 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=24965 DF PROTO=TCP SPT=58282 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 12:50:49 dmz-nginx kernel: PROXY-DROP: IN=enp0s3 OUT= MAC=08:00:27:34:4a:68:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.10 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=40750 DF PROTO=TCP SPT=58284 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 12:50:49 dmz-nginx kernel: PROXY-DROP: IN=enp0s3 OUT= MAC=08:00:27:34:4a:68:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.10 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=7411 DF PROTO=TCP SPT=56158 DPT=443 WINDOW=64240 RES=0x00 SYN URGP=0
+ssir@dmz-nginx:~$

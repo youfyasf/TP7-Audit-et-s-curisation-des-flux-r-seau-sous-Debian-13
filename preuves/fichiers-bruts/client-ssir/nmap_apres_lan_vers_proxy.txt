@@ -1,0 +1,10 @@
+# Nmap 7.95 scan initiated Sun Dec 13 12:50:47 2026 as: nmap -sT -Pn -p 22,80,443 -oN nmap_apres_lan_vers_proxy.txt 192.168.51.10
+Nmap scan report for 192.168.51.10
+Host is up.
+
+PORT    STATE    SERVICE
+22/tcp  filtered ssh
+80/tcp  filtered http
+443/tcp filtered https
+
+# Nmap done at Sun Dec 13 12:50:50 2026 -- 1 IP address (1 host up) scanned in 3.03 seconds

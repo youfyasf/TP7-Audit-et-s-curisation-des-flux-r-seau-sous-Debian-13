@@ -1,0 +1,9 @@
+# Nmap 7.95 scan initiated Sun Dec 13 12:30:34 2026 as: nmap -sT -sV -Pn -oN nmap_apres_lan_vers_routeur.txt 192.168.51.1
+Nmap scan report for 192.168.51.1
+Host is up (0.0020s latency).
+Not shown: 999 filtered tcp ports (no-response)
+PORT   STATE SERVICE VERSION
+53/tcp open  domain  dnsmasq 2.91
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sun Dec 13 12:30:45 2026 -- 1 IP address (1 host up) scanned in 10.64 seconds

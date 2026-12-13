@@ -1,0 +1,44 @@
+# TP7 - Étape 7.2 à 7.4 - Proxy : sauvegarde, retour arrière, activation avec minuterie, tests, annulation, preuves
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@dmz-nginx:~$ mkdir -p ~/tp7 && sudo nft list ruleset > ~/tp7/avant-nft.ruleset
+cp /etc/nftables.conf ~/tp7/nftables.conf.debian-origine
+cat > ~/tp7/retour-arriere.sh <<'EOF'
+#!/bin/bash
+# TP7 - Retour arrière du proxy : aucun filtrage local (état du TP6)
+systemctl disable --now nftables
+nft flush ruleset
+echo "Retour arrière effectué le $(date)" >> /home/ssir/tp7/retour-arriere.log
+EOF
+chmod +x ~/tp7/retour-arriere.sh
+ssir@dmz-nginx:~$
+
+ssir@dmz-nginx:~$ sudo systemd-run --on-active=5min --unit=tp7-retour /bin/bash /home/ssir/tp7/retour-arriere.sh
+sudo nft -f /etc/nftables.conf
+sudo systemctl enable nftables
+Running timer as unit: tp7-retour.timer
+Will run service as unit: tp7-retour.service
+Created symlink '/etc/systemd/system/sysinit.target.wants/nftables.service' → '/usr/lib/systemd/system/nftables.service'.
+ssir@dmz-nginx:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.10 hostname
+curl -s http://192.168.1.27/ping
+curl -s http://192.168.1.27/ | grep -i "<title>"
+dmz-nginx
+OK - Reverse proxy SSIR G1
+<title>WordPress SSIR G1</title>
+yousfi@LAPTOP-IQGT8RPT:~$
+
+ssir@dmz-nginx:~$ sudo systemctl stop tp7-retour.timer
+systemctl list-timers | grep tp7 || echo "retour automatique annulé"
+retour automatique annulé
+ssir@dmz-nginx:~$
+
+ssir@dmz-nginx:~$ sudo nft list ruleset > ~/tp7/apres-nft.ruleset && echo "preuve enregistrée"
+preuve enregistrée
+ssir@dmz-nginx:~$
+
+ssir@rt-ssir:~$ sudo nft list ruleset > ~/tp7/apres-nft.ruleset && echo "preuve enregistrée"
+[sudo] Mot de passe de ssir :
+preuve enregistrée
+ssir@rt-ssir:~$

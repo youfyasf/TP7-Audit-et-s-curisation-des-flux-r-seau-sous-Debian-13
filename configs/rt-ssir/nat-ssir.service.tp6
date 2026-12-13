@@ -1,0 +1,13 @@
+# /etc/systemd/system/nat-ssir.service (rt-ssir) - inchangé depuis le TP5
+[Unit]
+Description=NAT et routage SSIR G1
+Wants=network-online.target
+After=network-online.target NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/nat-ssir.sh
+
+[Install]
+WantedBy=multi-user.target

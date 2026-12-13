@@ -1,0 +1,23 @@
+table inet filtre {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept comment "retours"
+		ct state invalid drop
+		iif "lo" accept
+		icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+		icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+		ip saddr 192.168.51.0/24 icmp type echo-request accept comment "P5 ping depuis le LAN"
+		tcp dport 80 ip saddr { 192.168.1.0/24, 192.168.51.1 } accept comment "P1 P2 HTTP"
+		tcp dport 22 ip saddr 192.168.51.1 ct state new accept comment "P3 SSH bastion"
+		meta pkttype { broadcast, multicast } drop
+		limit rate 5/minute burst 5 packets counter packets 5 bytes 300 log prefix "PROXY-DROP: "
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}

@@ -1,0 +1,7 @@
+# Nmap 7.95 scan initiated Sun Dec 13 12:18:08 2026 as: nmap -6 -sT -Pn -oN nmap_apres_salle_vers_routeur_ipv6.txt 2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469
+Nmap scan report for rt-ssir.home (2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469)
+Host is up.
+All 1000 scanned ports on rt-ssir.home (2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469) are in ignored states.
+Not shown: 1000 filtered tcp ports (no-response)
+
+# Nmap done at Sun Dec 13 12:21:30 2026 -- 1 IP address (1 host up) scanned in 201.53 seconds

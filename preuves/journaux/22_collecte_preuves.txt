@@ -1,0 +1,120 @@
+# TP7 - Étape 9.2 et 9.3 - Collecte et rapatriement des preuves, contrôle d'absence de clé privée
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh ssir@192.168.1.27
+Linux rt-ssir 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 14:29:42 2026 from 192.168.1.25
+ssir@rt-ssir:~$ sudo cp /etc/nftables.conf ~/tp7/nftables.conf.tp7
+sudo cp /etc/ssh/sshd_config.d/10-cle-uniquement.conf ~/tp7/
+sudo sshd -T | grep -E "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|permitrootlogin) " > ~/tp7/sshd-effectif.txt
+sudo journalctl -k --no-pager | grep -E "DROP: " > ~/tp7/journal-drop.txt
+sudo nft list ruleset > ~/tp7/apres-final-nft.ruleset
+sudo cp ~/lynis-rt-ssir* ~/tp7/ 2>/dev/null
+sudo chown -R ssir:ssir ~/tp7
+ls ~/tp7
+[sudo] Mot de passe de ssir :
+10-cle-uniquement.conf avant-nat-ssir.sh nftables.conf.debian-origine
+apres-final-nft.ruleset avant-nft.ruleset nftables.conf.tp7
+apres-nft.ruleset journal-drop.txt retour-arriere.sh
+apres-redemarrage-nft.ruleset lynis-rt-ssir.log sshd-effectif.txt
+avant-iptables.rules lynis-rt-ssir-report.dat
+ssir@rt-ssir:~$
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.10
+Linux dmz-nginx 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 12:41:32 2026 from 192.168.51.1
+ssir@dmz-nginx:~$ sudo cp /etc/nftables.conf ~/tp7/nftables.conf.tp7
+sudo cp /etc/ssh/sshd_config.d/10-cle-uniquement.conf ~/tp7/
+sudo sshd -T | grep -E "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|permitrootlogin) " > ~/tp7/sshd-effectif.txt
+sudo journalctl -k --no-pager | grep -E "DROP: " > ~/tp7/journal-drop.txt
+sudo nft list ruleset > ~/tp7/apres-final-nft.ruleset
+sudo cp ~/lynis-rt-ssir* ~/tp7/ 2>/dev/null
+sudo chown -R ssir:ssir ~/tp7
+ls ~/tp7
+[sudo] Mot de passe de ssir :
+10-cle-uniquement.conf avant-nft.ruleset nftables.conf.tp7
+apres-final-nft.ruleset journal-drop.txt retour-arriere.sh
+apres-nft.ruleset nftables.conf.debian-origine sshd-effectif.txt
+ssir@dmz-nginx:~$
+ssir@web-wp:~$ sudo cp /etc/nftables.conf ~/tp7/nftables.conf.tp7
+sudo cp /etc/ssh/sshd_config.d/10-cle-uniquement.conf ~/tp7/
+sudo sshd -T | grep -E "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|permitrootlogin) " > ~/tp7/sshd-effectif.txt
+sudo journalctl -k --no-pager | grep -E "DROP: " > ~/tp7/journal-drop.txt
+sudo nft list ruleset > ~/tp7/apres-final-nft.ruleset
+sudo cp ~/lynis-rt-ssir* ~/tp7/ 2>/dev/null
+sudo chown -R ssir:ssir ~/tp7
+ls ~/tp7
+[sudo] Mot de passe de ssir :
+10-cle-uniquement.conf avant-nft.ruleset retour-arriere.log
+apres-final-nft.ruleset journal-drop.txt retour-arriere.sh
+apres-nft.ruleset nftables.conf.debian-origine sshd-effectif.txt
+apres-retour-arriere.ruleset nftables.conf.tp7
+ssir@web-wp:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ mkdir -p ~/tp7-preuves/{wsl,rt-ssir,dmz-nginx,web-wp,client-ssir,poste-salle}
+scp -r ssir@192.168.1.27:tp7/. ~/tp7-preuves/rt-ssir/
+scp -r -J ssir@192.168.1.27 ssir@192.168.51.10:tp7/. ~/tp7-preuves/dmz-nginx/
+scp -r -J ssir@192.168.1.27 ssir@192.168.51.20:tp7/. ~/tp7-preuves/web-wp/
+scp -J ssir@192.168.1.27 'ssir@192.168.51.50:nmap_*.txt' ~/tp7-preuves/client-ssir/
+scp 'ssir@192.168.1.29:nmap_*.txt' ~/tp7-preuves/poste-salle/
+cp ~/nmap_*.txt ~/tp7-preuves/wsl/
+grep -rl "PRIVATE KEY" ~/tp7-preuves || echo "aucune clé privée ✅"
+cp -r ~/tp7-preuves /mnt/c/Users/yousfi/Desktop/
+lynis-rt-ssir-report.dat 100% 36KB 9.2MB/s 00:00
+apres-redemarrage-nft.ruleset 100% 1885 929.8KB/s 00:00
+retour-arriere.sh 100% 259 95.7KB/s 00:00
+avant-nft.ruleset 100% 870 371.7KB/s 00:00
+10-cle-uniquement.conf 100% 160 108.5KB/s 00:00
+journal-drop.txt 100% 2177 1.4MB/s 00:00
+lynis-rt-ssir.log 100% 474KB 21.3MB/s 00:00
+avant-iptables.rules 100% 1000 457.3KB/s 00:00
+apres-nft.ruleset 100% 1886 665.6KB/s 00:00
+nftables.conf.tp7 100% 3294 1.0MB/s 00:00
+sshd-effectif.txt 100% 102 52.1KB/s 00:00
+apres-final-nft.ruleset 100% 1887 750.0KB/s 00:00
+nftables.conf.debian-origine 100% 243 57.0KB/s 00:00
+avant-nat-ssir.sh 100% 1419 565.9KB/s 00:00
+retour-arriere.sh 100% 215 41.1KB/s 00:00
+10-cle-uniquement.conf 100% 160 42.5KB/s 00:00
+apres-nft.ruleset 100% 1000 188.9KB/s 00:00
+nftables.conf.tp7 100% 1663 262.4KB/s 00:00
+sshd-effectif.txt 100% 102 22.9KB/s 00:00
+apres-final-nft.ruleset 100% 998 259.2KB/s 00:00
+nftables.conf.debian-origine 100% 243 49.7KB/s 00:00
+retour-arriere.sh 100% 221 28.9KB/s 00:00
+10-cle-uniquement.conf 100% 160 40.7KB/s 00:00
+retour-arriere.log 100% 61 10.2KB/s 00:00
+apres-nft.ruleset 100% 1042 145.1KB/s 00:00
+nftables.conf.tp7 100% 1503 316.1KB/s 00:00
+sshd-effectif.txt 100% 102 20.4KB/s 00:00
+apres-final-nft.ruleset 100% 1042 247.0KB/s 00:00
+nftables.conf.debian-origine 100% 243 39.5KB/s 00:00
+ssir@192.168.51.50's password:
+nmap_apres_lan_vers_proxy.txt 100% 362 70.5KB/s 00:00
+nmap_apres_lan_vers_routeur.txt 100% 486 79.5KB/s 00:00
+nmap_apres_lan_vers_routeur_udp.txt 100% 386 99.9KB/s 00:00
+nmap_apres_lan_vers_web.txt 100% 393 92.4KB/s 00:00
+nmap_avant_lan_vers_proxy.txt 100% 372 60.1KB/s 00:00
+nmap_avant_lan_vers_routeur.txt 100% 604 145.3KB/s 00:00
+nmap_avant_lan_vers_routeur_udp.txt 100% 386 90.1KB/s 00:00
+nmap_avant_lan_vers_web.txt 100% 401 72.9KB/s 00:00
+nmap_reapplication_lan_vers_web.txt 100% 401 111.6KB/s 00:00
+nmap_retour_arriere_lan_vers_web.txt 100% 410 110.3KB/s 00:00
+ssir@192.168.1.29's password:
+nmap_apres_salle_vers_lan.txt 100% 762 450.0KB/s 00:00
+nmap_apres_salle_vers_routeur.txt 100% 492 337.0KB/s 00:00
+nmap_apres_salle_vers_routeur_ipv6.txt 100% 488 358.1KB/s 00:00
+nmap_avant_salle_vers_lan.txt 100% 779 513.6KB/s 00:00
+nmap_avant_salle_vers_routeur.txt 100% 614 400.6KB/s 00:00
+nmap_avant_salle_vers_routeur_ipv6.txt 100% 647 311.1KB/s 00:00
+aucune clé privée ✅
+yousfi@LAPTOP-IQGT8RPT:~$

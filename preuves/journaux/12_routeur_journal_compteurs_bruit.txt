@@ -1,0 +1,51 @@
+# TP7 - Étape 6.7 D - Refus journalisés, compteurs, puis règle anti-bruit de diffusion
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@rt-ssir:~$ sudo journalctl -k --no-pager | grep -E "IN-DROP|FWD-DROP" | tail -n 8
+sudo nft list ruleset | grep -E "counter|comment"
+[sudo] Mot de passe de ssir :
+déc. 13 12:24:23 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48200 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+déc. 13 12:24:38 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48203 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+déc. 13 12:24:48 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48205 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+déc. 13 12:25:03 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48208 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+déc. 13 12:25:12 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48212 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+déc. 13 12:25:22 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48214 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+déc. 13 12:25:34 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:9c:eb:e8:c3:c1:53:08:00 SRC=192.168.1.25 DST=192.168.1.255 LEN=202 TOS=0x00 PREC=0x00 TTL=128 ID=19919 PROTO=UDP SPT=138 DPT=138 LEN=182
+déc. 13 12:25:47 rt-ssir kernel: IN-DROP: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:3c:0b:59:3f:84:a6:08:00 SRC=192.168.1.10 DST=255.255.255.255 LEN=200 TOS=0x00 PREC=0x00 TTL=255 ID=48219 PROTO=UDP SPT=49153 DPT=6667 LEN=180
+ct state established,related accept comment "R10 retours des connexions légitimes"
+iifname "enp0s3" ip saddr 192.168.1.25 tcp dport 22 ct state new accept comment "R1 SSH admin"
+iifname "br0" udp dport { 53, 67 } accept comment "R7 DNS/DHCP"
+iifname "br0" tcp dport 53 accept comment "R7 DNS tcp"
+limit rate 5/minute burst 5 packets counter packets 86 bytes 14740 log prefix "IN-DROP: "
+ct state established,related accept comment "R10 retours"
+iifname "br0" oifname "enp0s3" ip saddr 192.168.51.0/24 accept comment "R9 sortie LAN"
+iifname "enp0s3" oifname "br0" ip daddr 192.168.51.10 tcp dport 80 ct status dnat accept comment "R4 HTTP publié"
+limit rate 5/minute burst 5 packets counter packets 5 bytes 300 log prefix "FWD-DROP: "
+iifname "enp0s3" tcp dport 80 fib daddr type local dnat to 192.168.51.10:80 comment "R4 DNAT"
+oifname "enp0s3" masquerade comment "R9 NAT de sortie"
+ssir@rt-ssir:~$
+
+ssir@rt-ssir:~$ grep -n "# R13 - tout le reste" /etc/nftables.conf
+37: # R13 - tout le reste est refusé et journalisé
+ssir@rt-ssir:~$
+Tu dois voir une seule ligne. Ensuite :
+bash
+sudo sed -i '/# R13 - tout le reste/i\ meta pkttype { broadcast, multicast } drop comment "bruit salle, non journalisé"' /etc/nftables.conf
+grep -n -B1 -A1 "bruit salle" /etc/nftables.conf
+sudo nft -c -f /etc/nftables.conf && sudo nft -f /etc/nftables.conf && echo "règles rechargées"
+sudo nft list chain inet filtre input | grep "bruit"
+ssir@rt-ssir:~$ sudo sed -i '/# R13 - tout le reste/i\ meta pkttype { broadcast, multicast } drop comment "bruit salle, non journalisé"' /etc/nftables.conf
+grep -n -B1 -A1 "bruit salle" /etc/nftables.conf
+sudo nft -c -f /etc/nftables.conf && sudo nft -f /etc/nftables.conf && echo "règles rechargées"
+sudo nft list chain inet filtre input | grep "bruit"
+[sudo] Mot de passe de ssir :
+36-
+37: meta pkttype { broadcast, multicast } drop comment "bruit salle, non journalisé"
+38- # R13 - tout le reste est refusé et journalisé
+règles rechargées
+meta pkttype { broadcast, multicast } drop comment "bruit salle, non journalisé"
+ssir@rt-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh ssir@192.168.1.27 hostname
+rt-ssir
+yousfi@LAPTOP-IQGT8RPT:~$

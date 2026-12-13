@@ -1,0 +1,28 @@
+# TP7 - Persistance : routeur après redémarrage (incident), puis proxy et serveur Web après reboot
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh ssir@192.168.1.27
+Linux rt-ssir 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 12:56:00 2026 from 192.168.1.25
+ssir@rt-ssir:~$ systemctl is-enabled nftables nat-ssir
+sudo nft list ruleset | grep -c comment
+sudo nft list ruleset > ~/tp7/apres-redemarrage-nft.ruleset && echo "preuve enregistrée"
+enabled
+disabled
+[sudo] Mot de passe de ssir :
+10
+preuve enregistrée
+ssir@rt-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.10 "systemctl is-active nftables"
+ssh -J ssir@192.168.1.27 ssir@192.168.51.20 "systemctl is-active nftables"
+curl -s http://192.168.1.27/ | grep -i "<title>"
+active
+active
+<title>WordPress SSIR G1</title>
+yousfi@LAPTOP-IQGT8RPT:~$

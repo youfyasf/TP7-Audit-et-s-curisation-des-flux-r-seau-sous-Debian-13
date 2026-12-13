@@ -1,0 +1,15 @@
+# TP7 - Étape 4.1 - Nmap AVANT, depuis le poste d'administration (WSL, 192.168.1.25)
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ nmap -sT -sV -oN nmap_avant_admin_vers_routeur.txt 192.168.1.27
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-13 11:47 CET
+Nmap scan report for rt-ssir.home (192.168.1.27)
+Host is up (0.020s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT STATE SERVICE VERSION
+22/tcp open ssh OpenSSH 10.0p2 Debian 7+deb13u4 (protocol 2.0)
+80/tcp open http nginx
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 8.45 seconds
+yousfi@LAPTOP-IQGT8RPT:~$

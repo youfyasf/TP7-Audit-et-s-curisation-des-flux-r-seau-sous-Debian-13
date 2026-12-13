@@ -1,0 +1,11 @@
+# Nmap 7.94SVN scan initiated Sun Dec 13 11:47:13 2026 as: nmap -sT -sV -oN nmap_avant_admin_vers_routeur.txt 192.168.1.27
+Nmap scan report for rt-ssir.home (192.168.1.27)
+Host is up (0.020s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 10.0p2 Debian 7+deb13u4 (protocol 2.0)
+80/tcp open  http    nginx
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sun Dec 13 11:47:22 2026 -- 1 IP address (1 host up) scanned in 8.45 seconds

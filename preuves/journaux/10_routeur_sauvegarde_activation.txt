@@ -1,0 +1,78 @@
+# TP7 - Étape 6 - Routeur : sauvegarde, script de retour arrière, vérification de syntaxe, activation avec minuterie, test de survie
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@rt-ssir:~$ mkdir -p ~/tp7
+sudo iptables-save -c > ~/tp7/avant-iptables.rules
+sudo nft list ruleset > ~/tp7/avant-nft.ruleset
+cp /usr/local/sbin/nat-ssir.sh ~/tp7/avant-nat-ssir.sh
+cp /etc/nftables.conf ~/tp7/nftables.conf.debian-origine
+ls -l ~/tp7
+[sudo] Mot de passe de ssir :
+# Warning: table ip filter is managed by iptables-nft, do not touch!
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+total 16
+-rw-rw-r-- 1 ssir ssir 1000 13 déc. 12:04 avant-iptables.rules
+-rwxr-xr-x 1 ssir ssir 1419 13 déc. 12:04 avant-nat-ssir.sh
+-rw-rw-r-- 1 ssir ssir 870 13 déc. 12:04 avant-nft.ruleset
+-rwxr-xr-x 1 ssir ssir 243 13 déc. 12:04 nftables.conf.debian-origine
+ssir@rt-ssir:~$
+
+ssir@rt-ssir:~$ cat > ~/tp7/retour-arriere.sh <<'EOF'
+#!/bin/bash
+# TP7 - Retour arrière : revient au filtrage iptables du TP6
+systemctl disable --now nftables
+nft flush ruleset
+systemctl enable nat-ssir
+systemctl restart nat-ssir
+echo "Retour arrière effectué le $(date)" >> /home/ssir/tp7/retour-arriere.log
+EOF
+chmod +x ~/tp7/retour-arriere.sh
+ssir@rt-ssir:~$
+
+ssir@rt-ssir:~$ sudo nft -c -f /etc/nftables.conf && echo "SYNTAXE nftables OK"
+SYNTAXE nftables OK
+ssir@rt-ssir:~$
+
+ssir@rt-ssir:~$ # 1. Retour arrière automatique dans 5 minutes, sauf annulation
+sudo systemd-run --on-active=5min --unit=tp7-retour /bin/bash /home/ssir/tp7/retour-arriere.sh
+# 2. L'ancien script ne doit plus se lancer au démarrage (nftables le remplace)
+sudo systemctl disable nat-ssir
+# 3. Application de la nouvelle politique et activation au démarrage
+sudo nft -f /etc/nftables.conf
+sudo systemctl enable nftables
+sudo nft list ruleset | head -n 20
+Running timer as unit: tp7-retour.timer
+Will run service as unit: tp7-retour.service
+Removed '/etc/systemd/system/multi-user.target.wants/nat-ssir.service'.
+Created symlink '/etc/systemd/system/sysinit.target.wants/nftables.service' → '/usr/lib/systemd/system/nftables.service'.
+table inet filtre {
+chain input {
+type filter hook input priority filter; policy drop;
+ct state established,related accept comment "R10 retours des connexions légitimes"
+ct state invalid drop
+iif "lo" accept
+icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+iifname "br0" ip saddr 192.168.51.0/24 icmp type echo-request accept
+iifname "enp0s3" ip saddr 192.168.1.25 icmp type echo-request accept
+iifname "enp0s3" ip saddr 192.168.1.25 tcp dport 22 ct state new accept comment "R1 SSH admin"
+iifname "br0" udp dport { 53, 67 } accept comment "R7 DNS/DHCP"
+iifname "br0" tcp dport 53 accept comment "R7 DNS tcp"
+limit rate 5/minute burst 5 packets counter packets 1 bytes 200 log prefix "IN-DROP: "
+}
+chain forward {
+type filter hook forward priority filter; policy drop;
+ct state established,related accept comment "R10 retours"
+ct state invalid drop
+ssir@rt-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh ssir@192.168.1.27 hostname
+rt-ssir
+yousfi@LAPTOP-IQGT8RPT:~$ curl -s http://192.168.1.27/ping
+OK - Reverse proxy SSIR G1
+yousfi@LAPTOP-IQGT8RPT:~$
+
+ssir@rt-ssir:~$ sudo systemctl stop tp7-retour.timer
+systemctl list-timers | grep tp7 || echo "retour automatique annulé"
+retour automatique annulé
+ssir@rt-ssir:~$

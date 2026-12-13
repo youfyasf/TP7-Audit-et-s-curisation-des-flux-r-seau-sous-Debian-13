@@ -1,0 +1,11 @@
+# Nmap 7.95 scan initiated Sun Dec 13 14:39:24 2026 as: nmap -sT -Pn -p 22,80,443,3306 -oN nmap_reapplication_lan_vers_web.txt 192.168.51.20
+Nmap scan report for 192.168.51.20
+Host is up.
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   filtered http
+443/tcp  filtered https
+3306/tcp filtered mysql
+
+# Nmap done at Sun Dec 13 14:39:27 2026 -- 1 IP address (1 host up) scanned in 3.03 seconds

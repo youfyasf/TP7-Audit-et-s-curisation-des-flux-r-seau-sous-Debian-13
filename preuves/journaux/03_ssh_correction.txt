@@ -1,0 +1,41 @@
+# TP7 - Étape 1.2 - Correction par /etc/ssh/sshd_config.d/10-cle-uniquement.conf (web-wp, dmz-nginx, rt-ssir)
+# NB : sur dmz-nginx, le début du bloc a été perdu au collage (voir journal 04)
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@web-wp:~$ sudo tee /etc/ssh/sshd_config.d/10-cle-uniquement.conf >/dev/null <<'EOF'
+# TP7 - Authentification SSH par clé publique uniquement
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK" && sudo systemctl reload ssh
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+ssir@web-wp:~$
+ssir@dmz-nginx:~$ # TP7 - Authentification SSH par clé publique uniquement
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK" && sudo systemctl reload ssh
+-bash: PubkeyAuthentication : commande introuvable
+-bash: PasswordAuthentication : commande introuvable
+-bash: KbdInteractiveAuthentication : commande introuvable
+-bash: PermitRootLogin : commande introuvable
+-bash: EOF : commande introuvable
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+ssir@dmz-nginx:~$
+ssir@rt-ssir:~$ sudo tee /etc/ssh/sshd_config.d/10-cle-uniquement.conf >/dev/null <<'EOF'
+# TP7 - Authentification SSH par clé publique uniquement
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK" && sudo systemctl reload ssh
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+ssir@rt-ssir:~$

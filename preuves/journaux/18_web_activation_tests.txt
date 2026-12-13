@@ -1,0 +1,31 @@
+# TP7 - Étape 8.2 à 8.4 - Serveur Web : sauvegarde, retour arrière, activation avec minuterie, tests via le proxy
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@web-wp:~$ mkdir -p ~/tp7 && sudo nft list ruleset > ~/tp7/avant-nft.ruleset
+cp /etc/nftables.conf ~/tp7/nftables.conf.debian-origine
+cat > ~/tp7/retour-arriere.sh <<'EOF'
+#!/bin/bash
+# TP7 - Retour arrière du serveur Web : aucun filtrage local (état du TP6)
+systemctl disable --now nftables
+nft flush ruleset
+echo "Retour arrière effectué le $(date)" >> /home/ssir/tp7/retour-arriere.log
+EOF
+chmod +x ~/tp7/retour-arriere.sh
+[sudo] Mot de passe de ssir :
+ssir@web-wp:~$
+
+ssir@web-wp:~$ sudo systemd-run --on-active=5min --unit=tp7-retour /bin/bash /home/ssir/tp7/retour-arriere.sh
+sudo nft -f /etc/nftables.conf
+sudo systemctl enable nftables
+Running timer as unit: tp7-retour.timer
+Will run service as unit: tp7-retour.service
+Created symlink '/etc/systemd/system/sysinit.target.wants/nftables.service' → '/usr/lib/systemd/system/nftables.service'.
+ssir@web-wp:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.20 hostname
+curl -s http://192.168.1.27/ | grep -i "<title>"
+curl -s -o /dev/null -w "wp-login : %{http_code}\n" http://192.168.1.27/wp-login.php
+web-wp
+<title>WordPress SSIR G1</title>
+wp-login : 200
+yousfi@LAPTOP-IQGT8RPT:~$

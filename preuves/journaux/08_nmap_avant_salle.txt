@@ -1,0 +1,55 @@
+# TP7 - Étape 4.2 - Nmap AVANT, depuis poste-salle (192.168.1.29) : routeur IPv4, IPv6, LAN avec route ajoutée
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@poste-salle:~$ # Routeur en IPv4
+nmap -sT -sV -oN nmap_avant_salle_vers_routeur.txt 192.168.1.27
+# Routeur en IPv6 (son adresse globale)
+nmap -6 -sT -sV -oN nmap_avant_salle_vers_routeur_ipv6.txt 2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469
+# Destinations internes : on simule un attaquant qui ajoute une route vers le LAN
+sudo ip route add 192.168.51.0/24 via 192.168.1.27
+nmap -sT -Pn -p 22,80,443,3306 -oN nmap_avant_salle_vers_lan.txt 192.168.51.10 192.168.51.20 192.168.51.30
+sudo ip route del 192.168.51.0/24
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 11:54 CET
+Nmap scan report for rt-ssir.home (192.168.1.27)
+Host is up (0.0039s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT STATE SERVICE VERSION
+22/tcp open ssh OpenSSH 10.0p2 Debian 7+deb13u4 (protocol 2.0)
+80/tcp open http nginx
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 7.26 seconds
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 11:54 CET
+Nmap scan report for rt-ssir.home (2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469)
+Host is up (0.0037s latency).
+Not shown: 999 closed tcp ports (conn-refused)
+PORT STATE SERVICE VERSION
+22/tcp open ssh OpenSSH 10.0p2 Debian 7+deb13u4 (protocol 2.0)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 0.68 seconds
+[sudo] Mot de passe de ssir :
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 11:54 CET
+Nmap scan report for 192.168.51.10
+Host is up (0.012s latency).
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp open http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap scan report for 192.168.51.20
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap scan report for 192.168.51.30
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap done: 3 IP addresses (3 hosts up) scanned in 3.25 seconds
+ssir@poste-salle:~$

@@ -1,0 +1,10 @@
+# Nmap 7.95 scan initiated Sun Dec 13 12:23:44 2026 as: nmap -sU -p 53,67 -oN nmap_apres_lan_vers_routeur_udp.txt 192.168.51.1
+Nmap scan report for 192.168.51.1
+Host is up (0.0065s latency).
+
+PORT   STATE SERVICE
+53/udp open  domain
+67/udp open  dhcps
+MAC Address: 16:E5:93:21:94:0E (Unknown)
+
+# Nmap done at Sun Dec 13 12:23:45 2026 -- 1 IP address (1 host up) scanned in 1.08 seconds

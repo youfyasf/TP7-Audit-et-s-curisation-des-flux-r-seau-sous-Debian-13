@@ -1,0 +1,44 @@
+# TP7 - Étape 8.1 - Serveur Web web-wp : ports en écoute, Nmap AVANT, test direct depuis le routeur
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.20
+Linux web-wp 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 12:44:50 2026 from 192.168.51.1
+ssir@web-wp:~$ sudo ss -lntup
+sudo nft list ruleset
+[sudo] Mot de passe de ssir :
+Netid State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+tcp LISTEN 0 80 127.0.0.1:3306 0.0.0.0:* users:(("mariadbd",pid=10540,fd=28))
+tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=662,fd=6))
+tcp LISTEN 0 128 [::]:22 [::]:* users:(("sshd",pid=662,fd=7))
+tcp LISTEN 0 511 *:80 *:* users:(("apache2",pid=14484,fd=4),("apache2",pid=14110,fd=4),("apache2",pid=13871,fd=4),("apache2",pid=13534,fd=4),("apache2",pid=13533,fd=4),("apache2",pid=13532,fd=4),("apache2",pid=13531,fd=4),("apache2",pid=13530,fd=4),("apache2",pid=13527,fd=4))
+ssir@web-wp:~$
+
+ssir@client-ssir:~$ nmap -sT -Pn -p 22,80,443,3306 -oN nmap_avant_lan_vers_web.txt 192.168.51.20
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 14:23 CET
+Nmap scan report for 192.168.51.20
+Host is up (0.0031s latency).
+PORT STATE SERVICE
+22/tcp open ssh
+80/tcp open http
+443/tcp closed https
+3306/tcp closed mysql
+Nmap done: 1 IP address (1 host up) scanned in 0.03 seconds
+ssir@client-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh ssir@192.168.1.27
+Linux rt-ssir 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 14:13:31 2026 from 192.168.1.25
+ssir@rt-ssir:~$ timeout 3 bash -c '</dev/tcp/192.168.51.20/80' && echo "80 OUVERT" || echo "80 BLOQUÉ"
+80 OUVERT
+ssir@rt-ssir:~$

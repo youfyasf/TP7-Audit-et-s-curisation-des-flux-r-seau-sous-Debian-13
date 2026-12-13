@@ -1,0 +1,20 @@
+table ip filter {
+	chain FORWARD {
+		type filter hook forward priority filter; policy drop;
+		iifname "br0" oifname "enp0s3" ct state new,related,established counter packets 789 bytes 282974 accept
+		iifname "enp0s3" oifname "br0" ct state related,established counter packets 831 bytes 9290472 accept
+		ip daddr 192.168.51.10 iifname "enp0s3" oifname "br0" tcp dport 80 ct state new counter packets 22 bytes 1312 accept
+		limit rate 5/minute burst 5 packets counter packets 13 bytes 620 log prefix "FWD-DROP: "
+	}
+}
+table ip nat {
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "enp0s3" counter packets 213 bytes 16116 masquerade
+	}
+
+	chain PREROUTING {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "enp0s3" tcp dport 80 fib daddr type local counter packets 21 bytes 1252 dnat to 192.168.51.10:80
+	}
+}

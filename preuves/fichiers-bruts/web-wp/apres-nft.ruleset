@@ -1,0 +1,23 @@
+table inet filtre {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept comment "retours"
+		ct state invalid drop
+		iif "lo" accept comment "WordPress <-> MariaDB en local"
+		icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+		icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+		ip saddr 192.168.51.0/24 icmp type echo-request accept comment "W4 ping depuis le LAN"
+		tcp dport 80 ip saddr 192.168.51.10 accept comment "W1 HTTP uniquement depuis le proxy"
+		tcp dport 22 ip saddr 192.168.51.1 ct state new accept comment "W3 SSH bastion"
+		meta pkttype { broadcast, multicast } drop
+		limit rate 5/minute burst 5 packets counter packets 0 bytes 0 log prefix "WEB-DROP: "
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}

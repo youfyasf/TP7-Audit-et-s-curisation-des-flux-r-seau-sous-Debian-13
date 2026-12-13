@@ -1,0 +1,99 @@
+# TP7 - Étape 6.7 - Nmap APRÈS (A : admin, B : poste-salle, C : client-ssir, C relancé avec -Pn)
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ nmap -sT -sV -oN nmap_apres_admin_vers_routeur.txt 192.168.1.27
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-13 12:16 CET
+Nmap scan report for rt-ssir.home (192.168.1.27)
+Host is up (0.0079s latency).
+Not shown: 998 filtered tcp ports (no-response)
+PORT STATE SERVICE VERSION
+22/tcp open ssh OpenSSH 10.0p2 Debian 7+deb13u4 (protocol 2.0)
+80/tcp open http nginx
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 11.36 seconds
+yousfi@LAPTOP-IQGT8RPT:~$
+
+ssir@poste-salle:~$ nmap -sT -sV -oN nmap_apres_salle_vers_routeur.txt 192.168.1.27
+nmap -6 -sT -Pn -oN nmap_apres_salle_vers_routeur_ipv6.txt 2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469
+ssh -o ConnectTimeout=5 ssir@192.168.1.27
+curl -s http://192.168.1.27/ping
+sudo ip route add 192.168.51.0/24 via 192.168.1.27
+nmap -sT -Pn -p 22,80,443,3306 -oN nmap_apres_salle_vers_lan.txt 192.168.51.10 192.168.51.20 192.168.51.30
+sudo ip route del 192.168.51.0/24
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:17 CET
+Nmap scan report for rt-ssir.home (192.168.1.27)
+Host is up (0.0053s latency).
+Not shown: 999 filtered tcp ports (no-response)
+PORT STATE SERVICE VERSION
+80/tcp open http nginx
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 10.74 seconds
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:18 CET
+Nmap scan report for rt-ssir.home (2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469)
+Host is up.
+All 1000 scanned ports on rt-ssir.home (2a01:cb19:xxxx:xxxx:a00:27ff:feb1:c469) are in ignored states.
+Not shown: 1000 filtered tcp ports (no-response)
+Nmap done: 1 IP address (1 host up) scanned in 201.53 seconds
+ssh: connect to host 192.168.1.27 port 22: Connection timed out
+OK - Reverse proxy SSIR G1
+[sudo] Mot de passe de ssir :
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:22 CET
+Nmap scan report for 192.168.51.10
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap scan report for 192.168.51.20
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap scan report for 192.168.51.30
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap done: 3 IP addresses (3 hosts up) scanned in 4.23 seconds
+ssir@poste-salle:~$
+
+Last login: Sun Dec 13 11:50:04 2026 from 192.168.51.1
+ssir@client-ssir:~$ nmap -sT -sV -oN nmap_apres_lan_vers_routeur.txt 192.168.51.1
+sudo nmap -sU -p 53,67 -oN nmap_apres_lan_vers_routeur_udp.txt 192.168.51.1
+ping -c 2 deb.debian.org
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:23 CET
+Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn
+Nmap done: 1 IP address (0 hosts up) scanned in 3.81 seconds
+[sudo] Mot de passe de ssir :
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:23 CET
+Nmap scan report for 192.168.51.1
+Host is up (0.0065s latency).
+PORT STATE SERVICE
+53/udp open domain
+67/udp open dhcps
+MAC Address: 16:E5:93:21:94:0E (Unknown)
+Nmap done: 1 IP address (1 host up) scanned in 1.08 seconds
+PING debian.map.fastlydns.net (151.101.2.132) 56(84) bytes of data.
+64 bytes from 151.101.2.132: icmp_seq=1 ttl=57 time=25.3 ms
+64 bytes from 151.101.2.132: icmp_seq=2 ttl=57 time=21.7 ms
+--- debian.map.fastlydns.net ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 21.720/23.490/25.261/1.770 ms
+ssir@client-ssir:~$
+
+ssir@client-ssir:~$ nmap -sT -sV -Pn -oN nmap_apres_lan_vers_routeur.txt 192.168.51.1
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 12:30 CET
+Nmap scan report for 192.168.51.1
+Host is up (0.0020s latency).
+Not shown: 999 filtered tcp ports (no-response)
+PORT STATE SERVICE VERSION
+53/tcp open domain dnsmasq 2.91
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 10.64 seconds
+ssir@client-ssir:~$

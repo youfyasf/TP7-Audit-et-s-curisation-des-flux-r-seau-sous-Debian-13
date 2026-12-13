@@ -1,0 +1,50 @@
+# TP7 - Étape 1.1 A - Configuration SSH effective AVANT correction (rt-ssir, dmz-nginx, web-wp)
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@rt-ssir:~$ systemctl is-active ssh
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK"
+sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.1.25,addr=192.168.1.25 | grep -Ei "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|permitrootlogin) "
+grep -rEi "^\s*(include|match|passwordauthentication|kbdinteractiveauthentication)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+active
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+authenticationmethods any
+/etc/ssh/sshd_config:Include /etc/ssh/sshd_config.d/*.conf
+/etc/ssh/sshd_config:KbdInteractiveAuthentication no
+ssir@rt-ssir:~$
+
+ssir@dmz-nginx:~$ systemctl is-active ssh
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK"
+sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.51.1,addr=192.168.51.1 | grep -Ei "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|permitrootlogin) "
+grep -rEi "^\s*(include|match|passwordauthentication|kbdinteractiveauthentication)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+active
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+authenticationmethods any
+/etc/ssh/sshd_config:Include /etc/ssh/sshd_config.d/*.conf
+/etc/ssh/sshd_config:KbdInteractiveAuthentication no
+ssir@dmz-nginx:~$
+
+ssir@web-wp:~$ systemctl is-active ssh
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK"
+sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.51.1,addr=192.168.51.1 | grep -Ei "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|permitrootlogin) "
+grep -rEi "^\s*(include|match|passwordauthentication|kbdinteractiveauthentication)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+active
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+authenticationmethods any
+/etc/ssh/sshd_config:Include /etc/ssh/sshd_config.d/*.conf
+/etc/ssh/sshd_config:KbdInteractiveAuthentication no
+ssir@web-wp:~$

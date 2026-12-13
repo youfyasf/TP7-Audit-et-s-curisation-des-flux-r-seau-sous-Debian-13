@@ -1,0 +1,27 @@
+# TP7 - Étape 8.5 - Serveur Web : Nmap APRÈS, test direct depuis le routeur, journal WEB-DROP
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@client-ssir:~$ nmap -sT -Pn -p 22,80,443,3306 -oN nmap_apres_lan_vers_web.txt 192.168.51.20
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 14:29 CET
+Nmap scan report for 192.168.51.20
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap done: 1 IP address (1 host up) scanned in 3.03 seconds
+ssir@client-ssir:~$
+
+ssir@rt-ssir:~$ timeout 3 bash -c '</dev/tcp/192.168.51.20/80' && echo "80 OUVERT" || echo "80 BLOQUÉ"
+80 BLOQUÉ
+ssir@rt-ssir:~$
+
+ssir@web-wp:~$ sudo journalctl -k --no-pager | grep WEB-DROP | tail -n 5
+[sudo] Mot de passe de ssir :
+déc. 13 14:29:08 web-wp kernel: WEB-DROP: IN=enp0s3 OUT= MAC=08:00:27:7d:cb:af:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.20 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=6210 DF PROTO=TCP SPT=51402 DPT=3306 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 14:29:09 web-wp kernel: WEB-DROP: IN=enp0s3 OUT= MAC=08:00:27:7d:cb:af:08:00:27:59:20:ac:08:00 SRC=192.168.51.50 DST=192.168.51.20 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=6211 DF PROTO=TCP SPT=51402 DPT=3306 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 14:29:45 web-wp kernel: WEB-DROP: IN=enp0s3 OUT= MAC=08:00:27:7d:cb:af:16:e5:93:21:94:0e:08:00 SRC=192.168.51.1 DST=192.168.51.20 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=22969 DF PROTO=TCP SPT=49768 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 14:29:46 web-wp kernel: WEB-DROP: IN=enp0s3 OUT= MAC=08:00:27:7d:cb:af:16:e5:93:21:94:0e:08:00 SRC=192.168.51.1 DST=192.168.51.20 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=22970 DF PROTO=TCP SPT=49768 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0
+déc. 13 14:29:47 web-wp kernel: WEB-DROP: IN=enp0s3 OUT= MAC=08:00:27:7d:cb:af:16:e5:93:21:94:0e:08:00 SRC=192.168.51.1 DST=192.168.51.20 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=22971 DF PROTO=TCP SPT=49768 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0
+ssir@web-wp:~$

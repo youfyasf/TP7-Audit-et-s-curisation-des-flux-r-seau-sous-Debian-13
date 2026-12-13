@@ -1,0 +1,53 @@
+# TP7 - Incident pendant l'étape 8 : routeur injoignable après la mise en veille du PC
+# Diagnostic par élimination : pare-feu, puis Livebox, puis pont VirtualBox
+# Source : sorties de terminal et captures C20 à C24
+
+## 1. Symptôme, depuis WSL
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.20
+ssh: connect to host 192.168.1.27 port 22: No route to host
+Connection closed by UNKNOWN port 65535
+
+## 2. Le PC a toujours son adresse d'administration (R1 dépend de .25)
+PS C:\Users\yousfi> ipconfig | findstr /C:"Ethernet" /C:"IPv4"
+Carte Ethernet Ethernet 2 :
+   Adresse IPv4. . . . . . . . . . . . . .: 192.168.1.25
+PS C:\Users\yousfi> ping -n 2 192.168.1.1
+Réponse de 192.168.1.1 : octets=32 temps=2 ms TTL=64
+Réponse de 192.168.1.1 : octets=32 temps=2 ms TTL=64
+
+## 3. Console rt-ssir : enp0s3 UP mais sans IPv4 ; ajout temporaire d'une règle DHCP client (capture C20)
+ssir@rt-ssir:~$ sudo nft insert rule inet filtre input iifname "enp0s3" udp sport 67 udp dport 68 accept
+ssir@rt-ssir:~$ sudo dhcpcd -n enp0s3
+enp0s3: soliciting a DHCP lease
+enp0s3: probing for an IPv4LL address
+enp0s3: using IPv4LL address 169.254.130.82
+ssir@rt-ssir:~$ ip -br a show enp0s3
+enp0s3   UP   169.254.130.82/16 fe80::2519:4c7:c36f:51e4/64
+
+## 4. Même sans aucune règle, pas de bail : le pare-feu n'est pas en cause (capture C21)
+ssir@rt-ssir:~$ sudo nft flush ruleset
+ssir@rt-ssir:~$ sudo dhcpcd -n enp0s3
+sending signal HUP to pid 33131
+ssir@rt-ssir:~$ ip -br a show enp0s3
+enp0s3   UP   169.254.130.82/16 fe80::2519:4c7:c36f:51e4/64
+ssir@rt-ssir:~$ sudo nft -f /etc/nftables.conf          # règles remises aussitôt
+
+## 5. Témoin sans pare-feu : poste-salle n'a pas d'IPv4 non plus (capture C23)
+ssir@poste-salle:~$ ip -br a
+enp0s3   UP   169.254.106.159/16 2a01:cb19:xxxx:xxxx:a00:27ff:fe1b:35cb/64 ...
+# (l'adresse IPv6 globale était un reste valide d'avant la veille)
+
+## 6. Adresse fixe temporaire : la Livebox ne répond pas à l'ARP -> lien de niveau 2 coupé (capture C24)
+PS C:\Users\yousfi> ping -n 2 192.168.1.27
+Réponse de 192.168.1.25 : Impossible de joindre l'hôte de destination.   # .27 libre
+ssir@rt-ssir:~$ sudo ip addr add 192.168.1.27/24 dev enp0s3
+ssir@rt-ssir:~$ sudo ip route replace default via 192.168.1.1 dev enp0s3
+ssir@rt-ssir:~$ ping -c 2 192.168.1.1
+From 192.168.1.27 icmp_seq=1 Destination Host Unreachable
+From 192.168.1.27 icmp_seq=2 Destination Host Unreachable
+
+## 7. Correction
+# - arrêt propre de rt-ssir et poste-salle (sudo poweroff) ;
+# - PowerShell administrateur : Disable-NetAdapter / Enable-NetAdapter -Name "Ethernet 2" ;
+# - redémarrage de poste-salle (témoin), puis de rt-ssir : bail DHCP 192.168.1.27 obtenu.
+# Ce redémarrage a servi de test de persistance du routeur : voir journal 21.

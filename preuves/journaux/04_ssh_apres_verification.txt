@@ -1,0 +1,103 @@
+# TP7 - Étape 1.3 - Configuration effective et tests APRÈS correction ; reprise de dmz-nginx
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.10
+Linux dmz-nginx 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 11:09:29 2026 from 192.168.51.1
+ssir@dmz-nginx:~$
+ssir@dmz-nginx:~$
+ssir@dmz-nginx:~$ sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.51.1,addr=192.168.51.1 | grep -Ei "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|permitrootlogin) "
+[sudo] Mot de passe de ssir :
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+authenticationmethods any
+ssir@dmz-nginx:~$
+ssh ssir@192.168.1.27
+sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.1.25,addr=192.168.1.25 | grep -Ei "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|permitrootlogin) "
+yousfi@LAPTOP-IQGT8RPT:~$ ssh ssir@192.168.1.27
+Linux rt-ssir 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 11:03:21 2026 from 192.168.1.25
+ssir@rt-ssir:~$ sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.1.25,addr=192.168.1.25 | grep -Ei "^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|permitrootlogin) "
+[sudo] Mot de passe de ssir :
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+authenticationmethods any
+ssir@rt-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ # Routeur
+ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_rsa ssir@192.168.1.27 hostname
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.1.27 hostname
+# Reverse proxy
+ssh -J ssir@192.168.1.27 -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_rsa ssir@192.168.51.10 hostname
+ssh -J ssir@192.168.1.27 -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.51.10 hostname
+# Serveur Web
+ssh -J ssir@192.168.1.27 -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_rsa ssir@192.168.51.20 hostname
+ssh -J ssir@192.168.1.27 -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.51.20 hostname
+rt-ssir
+ssir@192.168.1.27: Permission denied (publickey).
+dmz-nginx
+ssir@192.168.51.10: Permission denied (publickey,password).
+web-wp
+ssir@192.168.51.20: Permission denied (publickey).
+yousfi@LAPTOP-IQGT8RPT:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.10
+Linux dmz-nginx 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 11:10:55 2026 from 192.168.51.1
+ssir@dmz-nginx:~$ ls -l /etc/ssh/sshd_config.d/
+cat /etc/ssh/sshd_config.d/10-cle-uniquement.conf
+total 0
+cat: /etc/ssh/sshd_config.d/10-cle-uniquement.conf: Aucun fichier ou dossier de ce nom
+ssir@dmz-nginx:~$ sudo tee /etc/ssh/sshd_config.d/10-cle-uniquement.conf >/dev/null <<'EOF'
+# TP7 - Authentification SSH par clé publique uniquement
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo /usr/sbin/sshd -t && echo "syntaxe sshd OK" && sudo systemctl reload ssh
+[sudo] Mot de passe de ssir :
+syntaxe sshd OK
+ssir@dmz-nginx:~$ exit
+déconnexion
+Connection to 192.168.51.10 closed.
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.10
+Linux dmz-nginx 6.12.121+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06) x86_64
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+Last login: Sun Dec 13 11:17:47 2026 from 192.168.51.1
+ssir@dmz-nginx:~$
+ssir@dmz-nginx:~$ sudo systemctl reload ssh
+[sudo] Mot de passe de ssir :
+ssir@dmz-nginx:~$ sudo /usr/sbin/sshd -T -C user=ssir,host=192.168.51.1,addr=192.168.51.1 | grep -Ei "^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) "
+exit
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+déconnexion
+Connection to 192.168.51.10 closed.
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.51.10 hostname
+ssir@192.168.51.10: Permission denied (publickey).
+yousfi@LAPTOP-IQGT8RPT:~$

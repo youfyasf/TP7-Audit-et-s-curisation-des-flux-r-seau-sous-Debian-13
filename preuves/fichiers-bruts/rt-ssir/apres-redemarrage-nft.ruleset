@@ -1,0 +1,41 @@
+table inet filtre {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept comment "R10 retours des connexions légitimes"
+		ct state invalid drop
+		iif "lo" accept
+		icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+		icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+		iifname "br0" ip saddr 192.168.51.0/24 icmp type echo-request accept
+		iifname "enp0s3" ip saddr 192.168.1.25 icmp type echo-request accept
+		iifname "enp0s3" ip saddr 192.168.1.25 tcp dport 22 ct state new accept comment "R1 SSH admin"
+		iifname "br0" udp dport { 53, 67 } accept comment "R7 DNS/DHCP"
+		iifname "br0" tcp dport 53 accept comment "R7 DNS tcp"
+		meta pkttype { broadcast, multicast } drop comment "bruit salle, non journalisé"
+		limit rate 5/minute burst 5 packets counter packets 0 bytes 0 log prefix "IN-DROP: "
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept comment "R10 retours"
+		ct state invalid drop
+		iifname "br0" oifname "enp0s3" ip saddr 192.168.51.0/24 accept comment "R9 sortie LAN"
+		iifname "enp0s3" oifname "br0" ip daddr 192.168.51.10 tcp dport 80 ct status dnat accept comment "R4 HTTP publié"
+		limit rate 5/minute burst 5 packets counter packets 0 bytes 0 log prefix "FWD-DROP: "
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+table ip nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "enp0s3" tcp dport 80 fib daddr type local dnat to 192.168.51.10:80 comment "R4 DNAT"
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "enp0s3" masquerade comment "R9 NAT de sortie"
+	}
+}

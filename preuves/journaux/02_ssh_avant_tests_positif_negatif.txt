@@ -1,0 +1,19 @@
+# TP7 - Étape 1.1 B - Tests positif (clé) et négatif (sans clé) AVANT correction, depuis WSL (192.168.1.25)
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+yousfi@LAPTOP-IQGT8RPT:~$ # Routeur
+ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_rsa ssir@192.168.1.27 hostname
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.1.27 hostname
+# Reverse proxy
+ssh -J ssir@192.168.1.27 -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_rsa ssir@192.168.51.10 hostname
+ssh -J ssir@192.168.1.27 -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.51.10 hostname
+# Serveur Web
+ssh -J ssir@192.168.1.27 -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_rsa ssir@192.168.51.20 hostname
+ssh -J ssir@192.168.1.27 -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o BatchMode=yes ssir@192.168.51.20 hostname
+rt-ssir
+ssir@192.168.1.27: Permission denied (publickey,password).
+dmz-nginx
+ssir@192.168.51.10: Permission denied (publickey,password).
+web-wp
+ssir@192.168.51.20: Permission denied (publickey,password).
+yousfi@LAPTOP-IQGT8RPT:~$

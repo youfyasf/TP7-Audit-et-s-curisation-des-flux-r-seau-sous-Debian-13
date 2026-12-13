@@ -1,0 +1,70 @@
+# TP7 - Test de retour arrière (web-wp) : déclenchement à 14:31:36, constat, réapplication, vérification
+# Source : sorties de terminal recopiées dans le compte rendu de travail
+
+ssir@web-wp:~$ systemctl is-active nftables
+systemctl list-timers | grep tp7 || echo "pas de minuterie"
+cat ~/tp7/retour-arriere.log 2>/dev/null || echo "aucun retour arrière exécuté"
+inactive
+pas de minuterie
+Retour arrière effectué le dim. 13 déc. 2026 14:31:36 CET
+ssir@web-wp:~$
+
+ssir@web-wp:~$ systemctl is-enabled nftables
+sudo nft list ruleset > ~/tp7/apres-retour-arriere.ruleset
+wc -l ~/tp7/apres-retour-arriere.ruleset
+disabled
+0 /home/ssir/tp7/apres-retour-arriere.ruleset
+ssir@web-wp:~$
+
+ssir@client-ssir:~$ nmap -sT -Pn -p 22,80,443,3306 -oN nmap_retour_arriere_lan_vers_web.txt 192.168.51.20
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 14:37 CET
+Nmap scan report for 192.168.51.20
+Host is up (0.0024s latency).
+PORT STATE SERVICE
+22/tcp open ssh
+80/tcp open http
+443/tcp closed https
+3306/tcp closed mysql
+Nmap done: 1 IP address (1 host up) scanned in 0.03 seconds
+ssir@client-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ curl -s http://192.168.1.27/ | grep -i "<title>"
+<title>WordPress SSIR G1</title>
+yousfi@LAPTOP-IQGT8RPT:~$
+
+ssir@web-wp:~$ sudo nft -c -f /etc/nftables.conf && sudo nft -f /etc/nftables.conf
+sudo systemctl enable --now nftables
+systemctl is-active nftables ; systemctl is-enabled nftables
+sudo nft list ruleset > ~/tp7/apres-nft.ruleset
+Created symlink '/etc/systemd/system/sysinit.target.wants/nftables.service' → '/usr/lib/systemd/system/nftables.service'.
+active
+enabled
+ssir@web-wp:~$
+
+ssir@client-ssir:~$ nmap -sT -Pn -p 22,80,443,3306 -oN nmap_reapplication_lan_vers_web.txt 192.168.51.20
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-13 14:39 CET
+Nmap scan report for 192.168.51.20
+Host is up.
+PORT STATE SERVICE
+22/tcp filtered ssh
+80/tcp filtered http
+443/tcp filtered https
+3306/tcp filtered mysql
+Nmap done: 1 IP address (1 host up) scanned in 3.03 seconds
+ssir@client-ssir:~$
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh -J ssir@192.168.1.27 ssir@192.168.51.20 hostname
+web-wp
+yousfi@LAPTOP-IQGT8RPT:~$
+
+ssir@web-wp:~$ ls -l ~/tp7/
+cat ~/tp7/retour-arriere.log
+total 16
+-rw-rw-r-- 1 ssir ssir 1042 13 déc. 14:39 apres-nft.ruleset
+-rw-rw-r-- 1 ssir ssir 0 13 déc. 14:34 apres-retour-arriere.ruleset
+-rw-rw-r-- 1 ssir ssir 0 13 déc. 14:25 avant-nft.ruleset
+-rwxr-xr-x 1 ssir ssir 243 13 déc. 14:25 nftables.conf.debian-origine
+-rw-r--r-- 1 root root 61 13 déc. 14:31 retour-arriere.log
+-rwxrwxr-x 1 ssir ssir 221 13 déc. 14:25 retour-arriere.sh
+Retour arrière effectué le dim. 13 déc. 2026 14:31:36 CET
+ssir@web-wp:~$
