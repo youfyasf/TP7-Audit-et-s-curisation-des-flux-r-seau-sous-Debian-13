@@ -2,7 +2,7 @@
 
 **Auteur :** Youcef Yousfi - STRI 5A, UPSSITECH
 **Enseignant :** Fabrice Crasnier
-**UE :** Sécurité des systèmes et des composants
+**UE :** Internet des objets - IoT
 
 ## Sommaire
 
